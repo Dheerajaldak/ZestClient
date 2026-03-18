@@ -37,7 +37,17 @@ const Hero = () => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
-    return () => clearInterval(timer);
+    
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowLeft') goToPrevious();
+      if (e.key === 'ArrowRight') goToNext();
+    };
+    
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const goToNext = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -135,13 +145,17 @@ const Hero = () => {
       <div className="absolute bottom-6 right-4 sm:right-6 md:bottom-10 md:right-10 z-20 flex gap-3">
         <button
           onClick={goToPrevious}
-          className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 transition border border-white/10"
+          className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 transition border border-white/10"
+          aria-label="Previous slide"
+          title="Previous slide (← arrow key)"
         >
           <ChevronLeft size={20} />
         </button>
         <button
           onClick={goToNext}
-          className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 transition border border-white/10"
+          className="p-3 rounded-xl bg-white/10 text-white hover:bg-white/20 active:scale-95 transition border border-white/10"
+          aria-label="Next slide"
+          title="Next slide (→ arrow key)"
         >
           <ChevronRight size={20} />
         </button>
@@ -156,6 +170,8 @@ const Hero = () => {
             className={`h-2 rounded-full transition-all ${
               index === currentSlide ? 'bg-white w-10' : 'bg-white/30 w-2 hover:bg-white/50'
             }`}
+            aria-label={`Go to slide ${index + 1}`}
+            aria-current={index === currentSlide ? "true" : "false"}
           />
         ))}
       </div>

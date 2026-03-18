@@ -1,15 +1,18 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { ShopProvider } from "./context/ShopContext";
+import { ShopProvider, useShop } from "./context/ShopContext";
+import ToastContainer from "./components/ToastContainer";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 
-const App = () => {
+const AppContent = () => {
+  const { toasts, hideToast } = useShop();
+
   return (
-    <ShopProvider>
+    <>
       <Router>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -19,6 +22,15 @@ const App = () => {
           <Route path="/wishlist" element={<Wishlist />} />
         </Routes>
       </Router>
+      <ToastContainer toasts={toasts} removeToast={hideToast} />
+    </>
+  );
+};
+
+const App = () => {
+  return (
+    <ShopProvider>
+      <AppContent />
     </ShopProvider>
   );
 };

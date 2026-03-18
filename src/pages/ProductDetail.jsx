@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Heart, Zap, ArrowLeft, Star, ShieldCheck, Truck, RefreshCcw } from 'lucide-react';
 import Navbar from '../components/Navbar';
@@ -8,8 +8,9 @@ import { useShop } from '../context/ShopContext';
 import ProductSlider from '../components/ProductSlider';
 
 const ProductDetail = () => {
+  const navigate = useNavigate();
   const { id } = useParams();
-  const { products, addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useShop();
+  const { products, addToCart, addToWishlist, removeFromWishlist, isInWishlist, showToast } = useShop();
   const product = products.find((p) => p.id === parseInt(id));
   const [quantity, setQuantity] = useState(1);
 
@@ -117,24 +118,39 @@ const ProductDetail = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <button 
-                    onClick={() => addToCart(product, quantity)}
-                    className="h-16 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-accent transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary/10"
+                    onClick={() => {
+                      addToCart(product, quantity);
+                      showToast(`${quantity}x ${product.name} added to cart!`, 'cart', 2000);
+                    }}
+                    className="h-16 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary/10"
                   >
                     <ShoppingCart size={18} /> Add to Cart
                   </button>
                   <button 
-                    onClick={() => { addToCart(product, quantity); navigate('/cart'); }}
-                    className="h-16 border-2 border-primary text-primary rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-3"
+                    onClick={() => { 
+                      addToCart(product, quantity);
+                      showToast(`${quantity}x ${product.name} added! Redirecting to cart...`, 'cart', 1500);
+                      setTimeout(() => navigate('/cart'), 800);
+                    }}
+                    className="h-16 border-2 border-primary text-primary rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:text-white active:scale-95 transition-all flex items-center justify-center gap-3"
                   >
                     <Zap size={18} /> Buy Now
                   </button>
                 </div>
 
                 <button 
-                  onClick={() => isWishlisted ? removeFromWishlist(product.id) : addToWishlist(product)}
-                  className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-gray-400 hover:text-accent transition-colors"
+                  onClick={() => {
+                    if (isWishlisted) {
+                      removeFromWishlist(product.id);
+                      showToast('Removed from wishlist', 'success', 2000);
+                    } else {
+                      addToWishlist(product);
+                      showToast('Added to wishlist ❤️', 'wishlist', 2000);
+                    }
+                  }}
+                  className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-gray-400 hover:text-accent transition-colors active:scale-95"
                 >
-                  <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} className={isWishlisted ? "text-accent" : ""} />
+                  <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} className={isWishlisted ? "text-red-500" : ""} />
                   {isWishlisted ? "In Wishlist" : "Add to Wishlist"}
                 </button>
               </div>

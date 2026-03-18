@@ -113,8 +113,17 @@ const Navbar = () => {
               type="text" 
               placeholder="Search for premium decor..." 
               className="w-full bg-white/10 border border-white/20 rounded-full py-2.5 px-6 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:bg-white/20 transition-all"
+              aria-label="Search products"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  navigate(`/shop?search=${e.target.value}`);
+                }
+              }}
             />
-            <button className="absolute right-2 top-1/2 -translate-y-1/2 bg-accent p-1.5 rounded-full text-primary-dark hover:scale-110 transition-transform">
+            <button 
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-accent p-1.5 rounded-full text-primary-dark hover:scale-110 transition-transform active:scale-95"
+              aria-label="Search"
+            >
               <Search size={18} />
             </button>
           </div>
@@ -126,29 +135,43 @@ const Navbar = () => {
               <Link to="/shop?filter=bestseller" className="hover:text-accent transition-colors">Bestsellers</Link>
             </div>
             
-            <Link to="/wishlist" className="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+            <Link to="/wishlist" className="p-2 hover:bg-white/10 rounded-full transition-colors relative group" aria-label="Wishlist">
               <Heart size={22} />
               {wishlist.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-accent rounded-full border border-primary text-[8px] flex items-center justify-center text-primary-dark font-bold">
+                <motion.span 
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute top-1.5 right-1.5 w-5 h-5 bg-accent rounded-full border-2 border-primary text-[9px] flex items-center justify-center text-primary-dark font-bold"
+                >
                   {wishlist.length}
-                </span>
+                </motion.span>
               )}
+              <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-black text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                Wishlist ({wishlist.length})
+              </span>
             </Link>
             
-            <button className="p-2 hover:bg-white/10 rounded-full transition-colors">
+            <button 
+              className="p-2 hover:bg-white/10 rounded-full transition-colors"
+              aria-label="Account menu"
+            >
               <User size={22} />
             </button>
 
-            <Link to="/cart" className="ml-1 flex items-center gap-2.5 bg-accent text-primary-dark px-5 py-2 rounded-full font-bold text-sm shadow-lg shadow-accent/20 hover:scale-105 active:scale-95 transition-all">
+            <Link to="/cart" className="ml-1 flex items-center gap-2.5 bg-accent text-primary-dark px-5 py-2 rounded-full font-bold text-sm shadow-lg shadow-accent/20 hover:scale-105 active:scale-95 transition-all" aria-label={`Shopping cart with ${cartCount} items`}>
               <div className="relative">
                 <ShoppingCart size={18} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 w-4 h-4 bg-white rounded-full text-[8px] flex items-center justify-center font-bold">
+                  <motion.span 
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-2 -right-2 w-5 h-5 bg-white rounded-full text-[9px] flex items-center justify-center font-bold text-accent"
+                  >
                     {cartCount}
-                  </span>
+                  </motion.span>
                 )}
               </div>
-              <span className="hidden sm:inline">₹{cartTotal.toLocaleString()}</span>
+              <span className="hidden sm:inline font-semibold">₹{cartTotal.toLocaleString()}</span>
             </Link>
 
             <button className="lg:hidden p-2" onClick={() => setIsOpen(!isOpen)}>

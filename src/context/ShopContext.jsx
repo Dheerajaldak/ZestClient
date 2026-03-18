@@ -14,6 +14,8 @@ export const ShopProvider = ({ children }) => {
     return savedWishlist ? JSON.parse(savedWishlist) : [];
   });
 
+  const [toasts, setToasts] = useState([]);
+
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
@@ -69,6 +71,16 @@ export const ShopProvider = ({ children }) => {
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
   const cartTotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
+  const showToast = (message, type = 'success', duration = 3000) => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message, type, duration }]);
+    return id;
+  };
+
+  const hideToast = (id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  };
+
   return (
     <ShopContext.Provider
       value={{
@@ -84,6 +96,9 @@ export const ShopProvider = ({ children }) => {
         isInWishlist,
         cartCount,
         cartTotal,
+        toasts,
+        showToast,
+        hideToast,
       }}
     >
       {children}

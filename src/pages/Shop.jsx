@@ -128,15 +128,32 @@ const Shop = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-32 space-y-4">
-                <p className="text-gray-400 font-medium">No products match your filters.</p>
-                <button 
-                  onClick={() => { setActiveCategory('All'); setPriceRange(10000); }}
-                  className="text-accent text-sm font-bold uppercase tracking-widest border-b-2 border-accent"
-                >
-                  Clear All Filters
-                </button>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center py-32 space-y-6 px-4"
+              >
+                <div className="space-y-3">
+                  <p className="text-2xl font-bold text-gray-900">No products found</p>
+                  <p className="text-gray-500 text-base max-w-md mx-auto">
+                    Sorry! We couldn't find any products matching your filters. Try adjusting your search criteria.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+                  <button 
+                    onClick={() => { setActiveCategory('All'); setPriceRange(10000); }}
+                    className="px-8 py-3 bg-primary text-white rounded-lg font-bold uppercase tracking-wider text-sm hover:bg-primary/90 transition-all"
+                  >
+                    Reset Filters
+                  </button>
+                  <button 
+                    onClick={() => window.location.href = '/'}
+                    className="px-8 py-3 bg-gray-100 text-primary rounded-lg font-bold uppercase tracking-wider text-sm hover:bg-gray-200 transition-all"
+                  >
+                    Back to Home
+                  </button>
+                </div>
+              </motion.div>
             )}
           </div>
         </div>

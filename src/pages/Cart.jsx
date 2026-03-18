@@ -7,7 +7,7 @@ import Footer from '../components/Footer';
 import { useShop } from '../context/ShopContext';
 
 const Cart = () => {
-  const { cart, cartTotal, removeFromCart, updateQuantity, clearCart } = useShop();
+  const { cart, cartTotal, removeFromCart, updateQuantity, clearCart, showToast } = useShop();
 
   const shipping = cartTotal > 999 ? 0 : 99;
   const total = cartTotal + shipping;
@@ -77,18 +77,32 @@ const Cart = () => {
                       <div className="flex items-center justify-between mt-8">
                         <div className="flex items-center border border-gray-100 rounded-full h-12">
                           <button 
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="px-6 hover:text-accent font-bold transition-colors"
+                            onClick={() => {
+                              updateQuantity(item.id, item.quantity - 1);
+                              if (item.quantity > 1) {
+                                showToast(`Quantity updated to ${item.quantity - 1}`, 'success', 1500);
+                              }
+                            }}
+                            className="px-6 hover:text-accent font-bold transition-colors active:scale-75"
+                            aria-label="Decrease quantity"
                           ><Minus size={14} /></button>
-                          <span className="w-8 text-center font-bold">{item.quantity}</span>
+                          <span className="w-8 text-center font-bold" aria-live="polite">{item.quantity}</span>
                           <button 
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="px-6 hover:text-accent font-bold transition-colors"
+                            onClick={() => {
+                              updateQuantity(item.id, item.quantity + 1);
+                              showToast(`Quantity updated to ${item.quantity + 1}`, 'success', 1500);
+                            }}
+                            className="px-6 hover:text-accent font-bold transition-colors active:scale-75"
+                            aria-label="Increase quantity"
                           ><Plus size={14} /></button>
                         </div>
                         <button 
-                          onClick={() => removeFromCart(item.id)}
-                          className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors"
+                          onClick={() => {
+                            removeFromCart(item.id);
+                            showToast(`${item.name} removed from cart`, 'success', 2000);
+                          }}
+                          className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-600 transition-colors active:scale-95"
+                          aria-label={`Remove ${item.name} from cart`}
                         >
                           <Trash2 size={16} /> Remove
                         </button>
@@ -99,8 +113,13 @@ const Cart = () => {
               </AnimatePresence>
               
               <button 
-                onClick={clearCart}
-                className="text-xs font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-red-500 transition-colors"
+                onClick={() => {
+                  if (window.confirm('Are you sure you want to clear your entire cart?')) {
+                    clearCart();
+                    showToast('Cart cleared', 'success', 2000);
+                  }
+                }}
+                className="text-xs font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-red-500 transition-colors active:scale-95"
               >
                 Clear Entire Bag
               </button>
@@ -116,10 +135,21 @@ const Cart = () => {
                     <span>Subtotal</span>
                     <span className="text-primary font-modern text-lg">₹{cartTotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-bold uppercase tracking-widest text-gray-400">
-                    <span>Shipping</span>
-                    <span className="text-primary font-modern text-lg">{shipping === 0 ? "FREE" : `₹${shipping}`}</span>
+                  <div className="flex justify-between items-center text-sm font-bold uppercase tracking-widest">
+                    <span className={shipping === 0 ? "text-green-600" : "text-gray-400"}>Shipping</span>
+                    <span className={`font-modern text-lg ${shipping === 0 ? "text-green-600" : "text-primary"}`}>
+                      {shipping === 0 ? (
+                        <span className="flex items-center gap-1">
+                          <span className="text-xs">✓ FREE</span>
+                        </span>
+                      ) : (
+                        `₹${shipping}`
+                      )}
+                    </span>
                   </div>
+                  {shipping === 0 && (
+                    <p className="text-xs text-green-600 font-medium">Free shipping on orders above ₹999!</p>
+                  )}
                   <div className="h-px bg-gray-200" />
                   <div className="flex justify-between text-sm font-bold uppercase tracking-widest text-primary">
                     <span className="text-xl">Grand Total</span>
@@ -127,7 +157,10 @@ const Cart = () => {
                   </div>
                 </div>
 
-                <button className="w-full h-16 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-accent transition-all shadow-2xl shadow-primary/20 flex items-center justify-center gap-4">
+                <button 
+                  onClick={() => showToast("Proceeding to checkout...", "success", 2000)}
+                  className="w-full h-16 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-accent transition-all shadow-2xl shadow-primary/20 flex items-center justify-center gap-4 active:scale-95"
+                >
                   Proceed to Checkout <ArrowRight size={18} />
                 </button>
               </div>

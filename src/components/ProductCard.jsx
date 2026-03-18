@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 
 const ProductCard = ({ product }) => {
-  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useShop();
+  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist, showToast } = useShop();
   const navigate = useNavigate();
   const isWishlisted = isInWishlist(product.id);
 
@@ -13,6 +13,7 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
+    showToast(`${product.name} added to cart!`, 'cart', 2000);
     navigate('/cart');
   };
 
@@ -21,8 +22,10 @@ const ProductCard = ({ product }) => {
     e.stopPropagation();
     if (isWishlisted) {
       removeFromWishlist(product.id);
+      showToast(`Removed from wishlist`, 'success', 2000);
     } else {
       addToWishlist(product);
+      showToast(`Added to wishlist ❤️`, 'wishlist', 2000);
     }
   };
 
@@ -30,6 +33,7 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
+    showToast(`${product.name} added to cart!`, 'cart', 2000);
   };
 
   return (
@@ -51,25 +55,45 @@ const ProductCard = ({ product }) => {
           
           {/* Hover Actions */}
           <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-10">
-            <button 
-              onClick={toggleWishlist}
-              className={`p-3 rounded-xl shadow-lg transition-all transform hover:scale-[1.03] ${isWishlisted ? 'bg-accent text-white' : 'bg-white text-gray-700 hover:text-accent'}`}
-            >
-              <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} />
-            </button>
-            <button 
-              onClick={handleAddToCart}
-              className="p-3 bg-white rounded-xl shadow-lg text-gray-800 hover:bg-accent hover:text-white transition-all transform hover:scale-[1.03]"
-            >
-              <ShoppingCart size={18} />
-            </button>
-            <button 
-              onClick={handleBuyNow}
-              className="p-3 bg-white rounded-xl shadow-lg text-gray-800 hover:bg-primary hover:text-white transition-all transform hover:scale-[1.03]"
-              title="Buy Now"
-            >
-              <Zap size={18} />
-            </button>
+            <div className="relative group/tooltip">
+              <button 
+                onClick={toggleWishlist}
+                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                className={`p-3 rounded-xl shadow-lg transition-all transform hover:scale-[1.03] active:scale-95 ${isWishlisted ? 'bg-red-500 text-white' : 'bg-white text-gray-700 hover:text-red-500'}`}
+              >
+                <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} />
+              </button>
+              <span className="absolute right-full mr-2 mt-0 px-2 py-1 bg-black text-white text-xs rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                {isWishlisted ? "Remove" : "Wishlist"}
+              </span>
+            </div>
+            <div className="relative group/tooltip">
+              <button 
+                onClick={handleAddToCart}
+                aria-label="Add to cart"
+                title="Add to cart"
+                className="p-3 bg-white rounded-xl shadow-lg text-gray-800 hover:bg-blue-600 hover:text-white transition-all transform hover:scale-[1.03] active:scale-95"
+              >
+                <ShoppingCart size={18} />
+              </button>
+              <span className="absolute right-full mr-2 mt-0 px-2 py-1 bg-black text-white text-xs rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                Add to cart
+              </span>
+            </div>
+            <div className="relative group/tooltip">
+              <button 
+                onClick={handleBuyNow}
+                aria-label="Buy now"
+                title="Buy now - Go to cart"
+                className="p-3 bg-white rounded-xl shadow-lg text-gray-800 hover:bg-green-600 hover:text-white transition-all transform hover:scale-[1.03] active:scale-95"
+              >
+                <Zap size={18} />
+              </button>
+              <span className="absolute right-full mr-2 mt-0 px-2 py-1 bg-black text-white text-xs rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                Buy now
+              </span>
+            </div>
           </div>
 
           {/* Badges */}
