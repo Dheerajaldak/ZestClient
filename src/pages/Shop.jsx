@@ -13,23 +13,33 @@ const Shop = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const initialCategory = queryParams.get('category') || 'All';
+  const initialSearch = queryParams.get('search') || '';
 
   const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [priceRange, setPriceRange] = useState(10000);
   const [sortBy, setSortBy] = useState('featured');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
     const category = queryParams.get('category');
-    if (category) {
-      setActiveCategory(category);
-    }
+    const search = queryParams.get('search');
+
+    setActiveCategory(category || 'All');
+    setSearchTerm(search || '');
   }, [location.search]);
 
   const filteredProducts = products.filter((product) => {
     const categoryMatch = activeCategory === 'All' || product.category === activeCategory;
     const priceMatch = product.price <= priceRange;
-    return categoryMatch && priceMatch;
+    const searchLower = searchTerm.toLowerCase().trim();
+    const searchMatch =
+      !searchLower ||
+      product.name.toLowerCase().includes(searchLower) ||
+      product.category.toLowerCase().includes(searchLower) ||
+      (product.description && product.description.toLowerCase().includes(searchLower));
+
+    return categoryMatch && priceMatch && searchMatch;
   });
 
   if (sortBy === 'price-low') {
@@ -48,6 +58,11 @@ const Shop = () => {
             <h1 className="font-modern text-5xl md:text-7xl font-bold tracking-tighter text-primary leading-none uppercase">
               The Collection
             </h1>
+            {searchTerm && (
+              <p className="text-sm text-gray-500">
+                Showing results for <span className="font-semibold text-primary">"{searchTerm}"</span>
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-4 md:gap-6">
             <button 
