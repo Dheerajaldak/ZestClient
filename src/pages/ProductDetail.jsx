@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Heart, Zap, ArrowLeft, Star, ShieldCheck, Truck, RefreshCcw } from 'lucide-react';
+import { ShoppingCart, Heart, Zap, Star, ShieldCheck, Truck, RefreshCcw } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useShop } from '../context/ShopContext';
@@ -13,6 +13,10 @@ const ProductDetail = () => {
   const { products, addToCart, addToWishlist, removeFromWishlist, isInWishlist, showToast } = useShop();
   const product = products.find((p) => p.id === parseInt(id));
   const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState('description');
+
+  const images = product?.images?.length ? product.images : [product?.image].filter(Boolean);
+  const [selectedImage, setSelectedImage] = useState(images[0] || product?.image);
 
   if (!product) {
     return (
@@ -53,125 +57,203 @@ const ProductDetail = () => {
             >
               <div className="aspect-square bg-gray-50 rounded-3xl overflow-hidden group">
                 <img 
-                  src={product.image} 
+                  src={selectedImage}
                   alt={product.name} 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s]"
                 />
               </div>
-              <div className="grid grid-cols-4 gap-4">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="aspect-square bg-gray-50 rounded-xl overflow-hidden cursor-pointer hover:opacity-80 transition-opacity">
-                    <img src={product.image} alt="" className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
+              {images.length > 1 && (
+                <div className="grid grid-cols-4 gap-4">
+                  {images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedImage(img)}
+                      className={`aspect-square bg-gray-50 rounded-xl overflow-hidden focus:outline-none focus:ring-2 focus:ring-accent transition-all ${selectedImage === img ? 'ring-2 ring-accent' : 'hover:opacity-80'}`}
+                    >
+                      <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </motion.div>
 
-            {/* Product Info Section */}
+            {/* Product Info Section (sticky card layout) */}
             <motion.div 
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1, ease: [0.33, 1, 0.68, 1] }}
               className="flex flex-col"
             >
-              <div className="space-y-4 mb-8">
-                <p className="font-modern text-xs font-bold uppercase tracking-[0.4em] text-accent">
-                  {product.category}
-                </p>
-                <h1 className="font-modern text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter text-primary leading-tight uppercase italic underline decoration-accent/10 underline-offset-8">
-                  {product.name}
-                </h1>
-                <div className="flex items-center gap-6">
-                  <div className="flex items-center gap-1 text-accent">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={14} fill={i < product.rating ? "currentColor" : "none"} />
-                    ))}
-                    <span className="text-xs font-bold ml-2 text-gray-400">({product.reviews} Reviews)</span>
-                  </div>
-                  <div className="h-4 w-px bg-gray-100"></div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-green-500">In Stock</p>
-                </div>
-              </div>
-
-              <div className="space-y-6 mb-12">
-                <p className="font-modern text-4xl font-bold text-primary">₹{product.price.toLocaleString()}</p>
-                <p className="text-gray-500 leading-relaxed max-w-lg">
-                  {product.description || "A masterfully crafted piece for your home, blending traditional aesthetics with modern design sensitivities. Perfect for creating an atmosphere of refined elegance and spiritual serenity."}
-                </p>
-              </div>
-
-              <div className="space-y-8 mb-12">
-                <div className="flex items-center gap-6">
-                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Quantity</p>
-                  <div className="flex items-center border border-gray-100 rounded-full h-12">
-                    <button 
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="px-6 hover:text-accent font-bold transition-colors"
-                    >-</button>
-                    <span className="w-8 text-center font-bold">{quantity}</span>
-                    <button 
-                      onClick={() => setQuantity(quantity + 1)}
-                      className="px-6 hover:text-accent font-bold transition-colors"
-                    >+</button>
+              <div className="space-y-6 rounded-3xl border border-gray-100 bg-white p-8 shadow-lg shadow-gray-100">
+                <div className="space-y-3">
+                  <p className="font-modern text-xs font-bold uppercase tracking-[0.4em] text-accent">
+                    {product.category}
+                  </p>
+                  <h1 className="font-modern text-3xl md:text-4xl font-bold tracking-tight text-primary leading-tight">
+                    {product.name}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex items-center gap-1 text-accent">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={16} fill={i < product.rating ? "currentColor" : "none"} />
+                      ))}
+                      <span className="text-xs font-bold ml-2 text-gray-400">({product.reviews} Reviews)</span>
+                    </div>
+                    <span className="text-xs font-semibold uppercase tracking-widest text-green-600">In Stock</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <button 
+                <div className="flex flex-wrap items-center gap-6">
+                  <div className="text-4xl font-bold text-primary">₹{product.price.toLocaleString()}</div>
+                  <div className="rounded-full bg-green-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-green-700">
+                    Best Seller
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-gray-50 px-4 py-3 text-xs font-semibold text-gray-700">
+                    <span className="block text-gray-500 text-[10px]">Ships in</span>
+                    2-3 business days
+                  </div>
+                  <div className="rounded-xl bg-gray-50 px-4 py-3 text-xs font-semibold text-gray-700">
+                    <span className="block text-gray-500 text-[10px]">Return</span>
+                    30 day returns
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-full sm:w-auto">
+                    <label className="text-xs font-semibold uppercase tracking-widest text-gray-400">Quantity</label>
+                    <div className="mt-2 flex items-center border border-gray-100 rounded-full h-12">
+                      <button
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        className="px-5 hover:text-accent font-bold transition-colors active:scale-95"
+                        aria-label="Decrease quantity"
+                      >-
+                      </button>
+                      <span className="w-10 text-center font-bold" aria-live="polite">{quantity}</span>
+                      <button
+                        onClick={() => setQuantity(quantity + 1)}
+                        className="px-5 hover:text-accent font-bold transition-colors active:scale-95"
+                        aria-label="Increase quantity"
+                      >+
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      onClick={() => {
+                        addToCart(product, quantity);
+                        showToast(`${quantity}x ${product.name} added to cart!`, 'cart', 2000);
+                      }}
+                      className="h-14 w-full bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    >
+                      <ShoppingCart size={18} /> Add to Cart
+                    </button>
+                    <button
+                      onClick={() => {
+                        addToCart(product, quantity);
+                        showToast(`${quantity}x ${product.name} added! Redirecting to cart...`, 'cart', 1500);
+                        setTimeout(() => navigate('/cart'), 800);
+                      }}
+                      className="h-14 w-full border-2 border-primary text-primary rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:text-white active:scale-95 transition-all flex items-center justify-center gap-2"
+                    >
+                      <Zap size={18} /> Buy Now
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} className={isWishlisted ? "text-red-500" : ""} />
+                  <button
                     onClick={() => {
-                      addToCart(product, quantity);
-                      showToast(`${quantity}x ${product.name} added to cart!`, 'cart', 2000);
+                      if (isWishlisted) {
+                        removeFromWishlist(product.id);
+                        showToast('Removed from wishlist', 'success', 2000);
+                      } else {
+                        addToWishlist(product);
+                        showToast('Added to wishlist ❤️', 'wishlist', 2000);
+                      }
                     }}
-                    className="h-16 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-3 shadow-xl shadow-primary/10"
+                    className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400 hover:text-accent transition-colors active:scale-95"
                   >
-                    <ShoppingCart size={18} /> Add to Cart
-                  </button>
-                  <button 
-                    onClick={() => { 
-                      addToCart(product, quantity);
-                      showToast(`${quantity}x ${product.name} added! Redirecting to cart...`, 'cart', 1500);
-                      setTimeout(() => navigate('/cart'), 800);
-                    }}
-                    className="h-16 border-2 border-primary text-primary rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:text-white active:scale-95 transition-all flex items-center justify-center gap-3"
-                  >
-                    <Zap size={18} /> Buy Now
+                    {isWishlisted ? "In Wishlist" : "Add to Wishlist"}
                   </button>
                 </div>
-
-                <button 
-                  onClick={() => {
-                    if (isWishlisted) {
-                      removeFromWishlist(product.id);
-                      showToast('Removed from wishlist', 'success', 2000);
-                    } else {
-                      addToWishlist(product);
-                      showToast('Added to wishlist ❤️', 'wishlist', 2000);
-                    }
-                  }}
-                  className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-gray-400 hover:text-accent transition-colors active:scale-95"
-                >
-                  <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} className={isWishlisted ? "text-red-500" : ""} />
-                  {isWishlisted ? "In Wishlist" : "Add to Wishlist"}
-                </button>
               </div>
 
-              {/* Benefits */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8 py-8 border-t border-gray-50 text-[10px] uppercase font-bold tracking-widest text-gray-400">
-                <div className="flex items-center gap-3 group">
-                  <div className="p-2 bg-gray-50 rounded-lg text-accent group-hover:bg-accent group-hover:text-white transition-all"><ShieldCheck size={16} /></div>
-                  1 Year Warranty
+              {/* Tab Section */}
+              <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                  <div className="flex gap-2 bg-gray-50 rounded-full p-1">
+                    {[
+                      { id: 'description', label: 'Description' },
+                      { id: 'details', label: 'Details' },
+                      { id: 'reviews', label: 'Reviews' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`px-4 py-2 rounded-full text-xs font-semibold transition ${activeTab === tab.id ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-100'}`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="text-xs text-gray-500">Updated 2 days ago</span>
                 </div>
-                <div className="flex items-center gap-3 group">
-                  <div className="p-2 bg-gray-50 rounded-lg text-accent group-hover:bg-accent group-hover:text-white transition-all"><Truck size={16} /></div>
-                  Free Shipping
-                </div>
-                <div className="flex items-center gap-3 group">
-                  <div className="p-2 bg-gray-50 rounded-lg text-accent group-hover:bg-accent group-hover:text-white transition-all"><RefreshCcw size={16} /></div>
-                  30 Day Returns
-                </div>
-                <div className="flex items-center gap-3 group">
-                  <div className="p-2 bg-gray-50 rounded-lg text-accent group-hover:bg-accent group-hover:text-white transition-all"><ShieldCheck size={16} /></div>
-                  Authentic Item
+
+                <div className="text-sm leading-relaxed text-gray-600 space-y-4">
+                  {activeTab === 'description' && (
+                    <p>{product.description || 'No description available for this product yet.'}</p>
+                  )}
+
+                  {activeTab === 'details' && (
+                    <ul className="list-disc list-inside space-y-2">
+                      <li>Material: {product.material || 'Handcrafted materials'}</li>
+                      <li>Dimensions: {product.dimensions || 'Varies by item'}</li>
+                      <li>Weight: {product.weight || 'Lightweight'}</li>
+                      <li>Care: {product.care || 'Wipe clean with a dry cloth'}</li>
+                    </ul>
+                  )}
+
+                  {activeTab === 'reviews' && (
+                    <div className="space-y-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">A</div>
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-semibold">
+                            <span>Anna</span>
+                            <span className="text-gray-400 text-xs">• 2 days ago</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-yellow-500">
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} size={14} fill={i < 5 ? 'currentColor' : 'none'} />
+                            ))}
+                          </div>
+                          <p className="text-gray-600 text-sm mt-2">Absolutely love this! The quality is superb and it added so much character to my space.</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">R</div>
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-semibold">
+                            <span>Rahul</span>
+                            <span className="text-gray-400 text-xs">• 1 week ago</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-yellow-500">
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} size={14} fill={i < 4 ? 'currentColor' : 'none'} />
+                            ))}
+                          </div>
+                          <p className="text-gray-600 text-sm mt-2">Nice product, good value for money. Shipping was fast and packaging was great.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -189,6 +271,50 @@ const ProductDetail = () => {
           )}
         </div>
       </main>
+
+      {/* Mobile sticky action bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg md:hidden">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              className="w-10 h-10 rounded-full border border-gray-200 text-gray-700 flex items-center justify-center hover:bg-gray-100"
+              aria-label="Decrease quantity"
+            >
+              -
+            </button>
+            <span className="w-10 text-center font-bold">{quantity}</span>
+            <button
+              onClick={() => setQuantity(quantity + 1)}
+              className="w-10 h-10 rounded-full border border-gray-200 text-gray-700 flex items-center justify-center hover:bg-gray-100"
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            onClick={() => {
+              addToCart(product, quantity);
+              showToast(`${quantity}x ${product.name} added to cart!`, 'cart', 2000);
+            }}
+            className="flex-1 h-12 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary/90 transition-all"
+          >
+            Add to Cart
+          </button>
+
+          <button
+            onClick={() => {
+              addToCart(product, quantity);
+              showToast(`${quantity}x ${product.name} added! Redirecting to cart...`, 'cart', 1500);
+              setTimeout(() => navigate('/cart'), 800);
+            }}
+            className="h-12 px-4 border border-primary text-primary rounded-full font-bold uppercase tracking-widest text-xs hover:bg-primary hover:text-white transition-all"
+          >
+            Buy Now
+          </button>
+        </div>
+      </div>
 
       <Footer />
     </div>

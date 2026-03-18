@@ -66,7 +66,7 @@ const ProductSlider = ({ title, subtitle = "The Selection", products: initialPro
 
         <div
           ref={scrollRef}
-          className="flex gap-8 overflow-x-auto scrollbar-hide pb-8 snap-x"
+          className="flex gap-8 overflow-x-auto pb-8 snap-x hide-scrollbar"
         >
           {products.map((product) => (
             <div key={product.id} className="min-w-[300px] md:min-w-[350px] snap-start">

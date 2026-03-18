@@ -73,13 +73,25 @@ const Navbar = () => {
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
-      const scrolledDown = currentY > lastScrollY.current;
+      const delta = currentY - lastScrollY.current;
+
+      // Keep the navbar visible at the top
+      if (currentY <= 0) {
+        setIsVisible(true);
+      }
+
+      // Small movements should not toggle the navbar
+      if (Math.abs(delta) < 10) {
+        lastScrollY.current = currentY;
+        return;
+      }
 
       setIsScrolled(currentY > 20);
 
-      if (scrolledDown && currentY > 120) {
+      // Scroll down -> hide, scroll up -> show
+      if (delta > 0 && currentY > 120) {
         setIsVisible(false);
-      } else {
+      } else if (delta < 0) {
         setIsVisible(true);
       }
 
